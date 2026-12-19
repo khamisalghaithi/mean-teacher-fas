@@ -1,0 +1,55 @@
+SYNTHETIC = False | results -> work/results
+OK       2_1 train print   expected  1200 got  1200
+OK       2_1 train real    expected   600 got   600
+OK       2_1 val   print   expected   600 got   600
+OK       2_1 val   real    expected   300 got   300
+OK       2_1 test  3d      expected  1079 got  1079
+OK       2_1 test  real    expected   600 got   600
+OK       2_1 test  replay  expected   600 got   600
+OK       2_1 test  silicone expected    44 got    44
+OK       2_2 train real    expected   600 got   600
+OK       2_2 train replay  expected   600 got   600
+OK       2_2 val   real    expected   300 got   300
+OK       2_2 val   replay  expected   300 got   300
+OK       2_2 test  3d      expected  1079 got  1079
+OK       2_2 test  print   expected  1200 got  1200
+OK       2_2 test  real    expected   600 got   600
+OK       2_2 test  silicone expected    44 got    44
+(35615, 112, 112, 3) uint8 | 35615 frames | 7123 videos
+{'print': 3000, 'real': 1500, 'replay': 1500, '3d': 1079, 'silicone': 44}
+torch 2.14.1 | torchvision 0.29.2 | device mps
+MobileNetV3-Small: 1.52M params | ResNet-50: 23.51M params   (report estimates: 1.5M and 23.5M)
+sup_2_2_100_hidden_s3: ACER 41.46%  (val EER 0.33%; before BN recal. 56.71%)  151.6s
+mt_2_2_100_hidden_s3: ACER 39.59%  (val EER 0.67%; before BN recal. 34.91%)  239.6s
+kd_2_2_100_hidden_s3: ACER 36.35%  (val EER 0.33%; before BN recal. 34.67%)  339.5s
+sup_2_2_100_hidden_s4: ACER 41.40%  (val EER 1.33%; before BN recal. 49.36%)  157.2s
+mt_2_2_100_hidden_s4: ACER 43.18%  (val EER 0.67%; before BN recal. 36.34%)  236.2s
+kd_2_2_100_hidden_s4: ACER 34.88%  (val EER 0.67%; before BN recal. 34.33%)  345.9s
+sup_2_2_400_hidden_s3: ACER 41.62%  (val EER 0.67%; before BN recal. 51.11%)  160.4s
+mt_2_2_400_hidden_s3: ACER 37.62%  (val EER 0.33%; before BN recal. 36.29%)  247.2s
+kd_2_2_400_hidden_s3: ACER 36.74%  (val EER 0.67%; before BN recal. 34.24%)  363.7s
+sup_2_2_400_hidden_s4: ACER 46.12%  (val EER 0.67%; before BN recal. 25.50%)  159.8s
+mt_2_2_400_hidden_s4: ACER 37.69%  (val EER 0.33%; before BN recal. 35.48%)  239.2s
+kd_2_2_400_hidden_s4: ACER 38.76%  (val EER 0.33%; before BN recal. 34.94%)  333.6s
+sup_2_1_400_hidden_s0_noise0: ACER 18.40%  (val EER 2.08%; before BN recal. 18.65%)  166.4s
+mt_2_1_400_hidden_s0_noise0: ACER 7.36%  (val EER 1.00%; before BN recal. 6.53%)  242.7s
+sup_2_1_400_hidden_s1_noise0: ACER 15.55%  (val EER 1.33%; before BN recal. 15.22%)  161.2s
+mt_2_1_400_hidden_s1_noise0: ACER 14.62%  (val EER 1.00%; before BN recal. 14.54%)  245.6s
+sup_2_1_400_hidden_s2_noise0: ACER 16.16%  (val EER 3.33%; before BN recal. 16.24%)  158.4s
+mt_2_1_400_hidden_s2_noise0: ACER 16.74%  (val EER 3.00%; before BN recal. 15.78%)  246.9s
+sup_2_2_400_hidden_s0_noise0: ACER 46.60%  (val EER 0.33%; before BN recal. 46.75%)  161.8s
+mt_2_2_400_hidden_s0_noise0: ACER 39.90%  (val EER 0.33%; before BN recal. 38.72%)  246.1s
+sup_2_2_400_hidden_s1_noise0: ACER 36.13%  (val EER 0.67%; before BN recal. 37.08%)  163.7s
+mt_2_2_400_hidden_s1_noise0: ACER 45.51%  (val EER 0.67%; before BN recal. 46.37%)  250.2s
+sup_2_2_400_hidden_s2_noise0: ACER 35.96%  (val EER 0.67%; before BN recal. 35.83%)  164.1s
+mt_2_2_400_hidden_s2_noise0: ACER 39.25%  (val EER 0.67%; before BN recal. 38.62%)  249.0s
+sup_2_1_400_hidden_s0_steps10k: ACER 15.27%  (val EER 2.67%; before BN recal. 13.95%)  508.5s
+mt_2_1_400_hidden_s0_steps10k: ACER 17.75%  (val EER 2.58%; before BN recal. 19.46%)  773.3s
+kd_2_1_400_hidden_s0_steps10k: ACER 9.61%  (val EER 1.75%; before BN recal. 9.51%)  1060.8s
+sup_2_1_400_hidden_s1_steps10k: ACER 14.20%  (val EER 1.67%; before BN recal. 20.38%)  487.0s
+mt_2_1_400_hidden_s1_steps10k: ACER 12.59%  (val EER 0.75%; before BN recal. 15.95%)  753.3s
+kd_2_1_400_hidden_s1_steps10k: ACER 7.75%  (val EER 1.00%; before BN recal. 12.17%)  1080.0s
+sup_2_1_400_hidden_s2_steps10k: ACER 18.42%  (val EER 2.00%; before BN recal. 15.91%)  487.7s
+mt_2_1_400_hidden_s2_steps10k: ACER 16.05%  (val EER 2.00%; before BN recal. 15.31%)  753.9s
+kd_2_1_400_hidden_s2_steps10k: ACER 13.70%  (val EER 2.00%; before BN recal. 27.26%)  1078.1s
+ALL DONE

@@ -1,61 +1,68 @@
-# Mean Teacher for face anti-spoofing on CeFA Protocol 2
+# Reproducing Mean Teacher on face anti-spoofing
 
-Course project for COMP6603 at Sultan Qaboos University. It tests whether
-Mean Teacher (Tarvainen and Valpola, NeurIPS 2017) helps a small face anti-spoofing model when only a few
-training videos are labeled. The student is MobileNetV3-Small (1.52M parameters) on 112x112 RGB face crops.
+Course project for COMP6603 (Fall 2025) at Sultan Qaboos University, Khamis Al Ghaithi (115406).
+
+The project tests whether Mean Teacher (Tarvainen and Valpola, NeurIPS 2017) helps a small face anti-spoofing
+model when only a few training videos are labeled and the test set holds an attack type that no labeled video
+showed. The student is MobileNetV3-Small (1.52M parameters) on 112x112 RGB face crops from CASIA-SURF CeFA,
+Protocol 2. The implementation is first checked against the paper on SVHN.
+
+## Start here
+
+| If you want to | Open |
+|---|---|
+| understand the project, the method, the results and the likely questions | `Project_Explained.ipynb` (runs without CeFA) |
+| see how every experiment was run | `mean_teacher_cefa_experiments.ipynb` |
+| print every number in the final report | `python tools/summarise_results.py` |
 
 ## What is in the repository
 
 | Path | Content |
 |---|---|
-| `mean_teacher_cefa_experiments.ipynb` | All code: data checks, splits, models, training, evaluation, tables and figures. |
-| `mean_teacher_cefa_experiments_executed.ipynb` | The same notebook after the final run, with its printed output. |
+| `Project_Explained.ipynb` | Study notebook: the problem, the metrics, the method with a toy example, the data, the six experiments, all results rebuilt from the run files, and questions with answers. Built by `tools/build_explainer.py`. |
+| `mean_teacher_cefa_experiments.ipynb` | The experiment notebook: configuration, metrics with unit tests, manifest and count checks, splits, models, smoke tests, the SVHN check (first version), the CeFA training function, tables and figures. |
+| `mean_teacher_cefa_experiments_executed.ipynb` | The same notebook after the first full run, with its printed output. |
 | `tools/cache_frames.py` | Builds the frame caches the notebook reads (5 frames per video, 112 px). |
-| `work/results/` | One JSON per run: settings, validation curve and test metrics. These are the numbers in the report. |
-| `work/results_v1_no_bn_recal_2026-11-15/` | The first run of the grid, before the BatchNorm fix (see below). Kept for the record. |
+| `tools/svhn_mt_v2.py`, `tools/run_svhn_v2.py` | The SVHN check (E0) with the paper's training recipe, 10,000 steps; tuning on a validation hold-out. |
+| `tools/cefa_extra.py` | CeFA runs added after the first grid: E2, E3 with the teacher in training mode, E5 for E4, seeds 3 and 4 on 2_1, the consistency-weight and KL ablations. |
+| `tools/final_runs.py` | The last CeFA runs: seeds 3 and 4 on 2_2, the input-noise ablation, the 10,000-step schedule. Also saves video-level scores. |
+| `tools/results_lib.py`, `tools/summarise_results.py` | Load the run files and print every number the report quotes. |
+| `tools/make_figures.py` | Draws the report's figures from the run files. |
+| `work/results/` | One JSON per CeFA run: settings, validation curve and test metrics. |
+| `work/results_svhn_v2/` | One JSON per SVHN run. |
+| `work/scores/` | Video-level scores of the final runs (label, attack type, split, score; no video names). |
 | `work/diagnostics/` | The script and output that found the BatchNorm problem. |
-| `tools/svhn_mt_v2.py`, `tools/run_svhn_v2.py` | The corrected SVHN check (E0 v2), 10,000 steps (see below). |
-| `work/results_svhn_v2/`, `work/svhn_v2.log` | E0 v2 results: tuning runs on a validation hold-out, `choice.json`, and the final test runs. |
-| `tools/cefa_extra.py`, `work/cefa_extra*.log` | Runs added after the first grid (see below). |
-| `tools/summarise_results.py` | Prints every number the report quotes, from the JSON files. |
+| `work/results_v1_no_bn_recal_2026-11-15/` | The first CeFA grid, before the BatchNorm fix. Kept for the record. |
 
-## Experiments
+## The experiments
 
-- E0: SVHN with 1,000 labels, to check the implementation against the paper (supervised, Pi model, Mean Teacher).
-- E1: supervised-only. E3: Mean Teacher. E4: a frozen ResNet-50 teacher fine-tuned on the labeled videos.
-- CeFA Protocol 2 (cross-instrument): 2_1 trains on print and tests on replay plus masks, 2_2 the reverse.
-  100, 400 or all labeled training videos; 3 seeds (one seed for "all").
-- E2: the Pi model on CeFA.
-- E5: E3 and E4 with the unseen instrument added to the unlabeled pool. This is my own change to the protocol.
+| | Training | Evaluated model | Question |
+|---|---|---|---|
+| E0 | SVHN, 1,000 labels: supervised, Pi model, Mean Teacher (paper's ConvNet) | each model | implementation check |
+| E1 | CeFA, labeled videos only | student | baseline |
+| E2 | CeFA, Pi model | student | RQ1 |
+| E3 | CeFA, Mean Teacher (EMA teacher) | EMA teacher | RQ1 |
+| E4 | CeFA, frozen ResNet-50 teacher fine-tuned on the same labels | student | RQ2 |
+| E5 | E3 and E4 with the other attack type added to the unlabeled pool | as E3, E4 | RQ3 |
 
-Runs added after the first grid (`tools/cefa_extra.py`, tags in the file names): E3 with the teacher in training
-mode as in the paper (`_ttrain`), E5 for E4, seeds 3 and 4 on 2_1, lambda_c 300 and 1000 (`_lam*_recal`), KL
-consistency (`_kl`) and E2 (`python tools/cefa_extra.py F`). One SVHN Mean Teacher run of 30,000 steps
-(`--steps 30000`) checks how much of the gap to the paper is the schedule.
+CeFA Protocol 2: sub-protocol 2_1 trains on print attacks and tests on replay attacks and 3D masks; 2_2 trains on
+replay and tests on print and 3D masks. 100 or 400 labeled videos, seeds 0 to 4 for E1, E3 and E4 and 0 to 2 for
+the rest. File names give the method, sub-protocol, budget, unlabeled pool, seed and an optional tag, for example
+`mt_2_1_400_hidden_s0_ttrain.json`.
 
-Metrics are APCER, BPCER and ACER (ISO/IEC 30107-3) at the equal-error threshold of the validation videos.
-The test subjects are never used to choose anything.
+Metrics are APCER, BPCER and ACER (ISO/IEC 30107-3) at the equal-error threshold of the validation subjects. The
+test subjects are never used to choose anything.
 
 ## The BatchNorm fix
 
-The first run of the grid gave a broken supervised baseline: with all labels it scored 48.11% ACER. Training
-adds Gaussian noise to every input, so the BatchNorm running statistics describe noisy frames, while testing
-uses clean ones. Every model is now scored after its BatchNorm statistics are recomputed on clean labeled
-training frames, without changing any weights. Each JSON keeps both numbers (`acer` after, `acer_raw` before).
+The first CeFA grid gave a broken supervised baseline: with all labels it scored 48.11% ACER. Training adds
+Gaussian noise to every input, so the BatchNorm running statistics describe noisy frames, while the test frames are
+clean. Every model is now scored after its BatchNorm statistics are recomputed on clean labeled training frames,
+with no weight changed. Each JSON keeps both numbers (`acer` after, `acer_raw` before).
 
-## The SVHN check (E0 v2)
+## How to rerun
 
-The first SVHN check in the notebook (3,000 steps) did not reproduce the paper. The second version
-in `tools/svhn_mt_v2.py` runs the teacher in training mode, follows the paper's learning-rate and
-consistency ramp-up and its Adam beta2 schedule, adds a learning-rate ramp-down at the end, and runs
-10,000 steps. The batch split and the consistency weight were chosen on 10% of the training set held out
-for validation. Test error over 3 seeds: supervised-only 12.44 +- 0.41%, Pi model 7.13 +- 0.05%,
-Mean Teacher 6.45 +- 0.23% (paper: 12.32, 4.95, 3.95). Rerun with `python tools/run_svhn_v2.py`,
-about 6 hours on an Apple M3 Max.
-
-## Data
-
-The CASIA-SURF CeFA dataset is **not** included. Its licence forbids redistribution, so this repository has no
+The CASIA-SURF CeFA dataset is **not** included. Its license forbids redistribution, so this repository has no
 frames, caches or protocol lists. To rerun, request CeFA from its authors, then:
 
 ```bash
@@ -63,7 +70,19 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
 python tools/cache_frames.py "<CeFA root>" --protocol p2.1 --frames 5 --size 112
 python tools/cache_frames.py "<CeFA root>" --protocol p2.2 --frames 5 --size 112
 CEFA_ROOT="<CeFA root>" jupyter nbconvert --to notebook --execute mean_teacher_cefa_experiments.ipynb
+CEFA_ROOT="<CeFA root>" python tools/cefa_extra.py A B C D E F
+CEFA_ROOT="<CeFA root>" python tools/final_runs.py G N L
+python tools/run_svhn_v2.py
+python tools/summarise_results.py
 ```
 
 The caches are written inside the CeFA folder. SVHN is downloaded by torchvision on first use. Finished runs are
-skipped, so delete `work/results/` to start again. The full grid took about eight hours on an Apple M3 Max (MPS backend).
+skipped, so delete `work/results/` to start again. On an Apple M3 Max (MPS backend) the first CeFA grid took about
+eight hours, the SVHN check about six, and the added runs about seven.
+
+The study notebook needs only the run files:
+
+```bash
+python tools/build_explainer.py
+jupyter nbconvert --to notebook --execute --inplace Project_Explained.ipynb
+```
