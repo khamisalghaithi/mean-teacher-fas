@@ -29,8 +29,6 @@
 !work/cefa_extra.log
 !work/cefa_extra_pi.log
 !work/svhn_v2_30k.log
-!Project_Explained.ipynb
-!tools/build_explainer.py
 !tools/final_runs.py
 !tools/results_lib.py
 !tools/make_figures.py
