@@ -11,7 +11,6 @@ Protocol 2. The implementation is first checked against the paper on SVHN.
 
 | If you want to | Open |
 |---|---|
-| understand the project, the method, the results and the likely questions | `Project_Explained.ipynb` (runs without CeFA) |
 | see how every experiment was run | `mean_teacher_cefa_experiments.ipynb` |
 | print every number in the final report | `python tools/summarise_results.py` |
 
@@ -19,7 +18,6 @@ Protocol 2. The implementation is first checked against the paper on SVHN.
 
 | Path | Content |
 |---|---|
-| `Project_Explained.ipynb` | Study notebook: the problem, the metrics, the method with a toy example, the data, the six experiments, all results rebuilt from the run files, and questions with answers. Built by `tools/build_explainer.py`. |
 | `mean_teacher_cefa_experiments.ipynb` | The experiment notebook: configuration, metrics with unit tests, manifest and count checks, splits, models, smoke tests, the SVHN check (first version), the CeFA training function, tables and figures. |
 | `mean_teacher_cefa_experiments_executed.ipynb` | The same notebook after the first full run, with its printed output. |
 | `tools/cache_frames.py` | Builds the frame caches the notebook reads (5 frames per video, 112 px). |
@@ -79,10 +77,3 @@ python tools/summarise_results.py
 The caches are written inside the CeFA folder. SVHN is downloaded by torchvision on first use. Finished runs are
 skipped, so delete `work/results/` to start again. On an Apple M3 Max (MPS backend) the first CeFA grid took about
 eight hours, the SVHN check about six, and the added runs about seven.
-
-The study notebook needs only the run files:
-
-```bash
-python tools/build_explainer.py
-jupyter nbconvert --to notebook --execute --inplace Project_Explained.ipynb
-```
