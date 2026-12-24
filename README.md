@@ -26,6 +26,7 @@ Protocol 2. The implementation is first checked against the paper on SVHN.
 | `tools/final_runs.py` | The last CeFA runs: seeds 3 and 4 on 2_2, the input-noise ablation, the 10,000-step schedule. Also saves video-level scores. |
 | `tools/results_lib.py`, `tools/summarise_results.py` | Load the run files and print every number the report quotes. |
 | `tools/make_figures.py` | Draws the report's figures from the run files. |
+| `tools/paired_tests.py` | Paired comparison of E1, E3 and E4 over five seeds: mean difference, 95% interval and exact sign-flip test. |
 | `work/results/` | One JSON per CeFA run: settings, validation curve and test metrics. |
 | `work/results_svhn_v2/` | One JSON per SVHN run. |
 | `work/scores/` | Video-level scores of the final runs (label, attack type, split, score; no video names). |
@@ -72,6 +73,7 @@ CEFA_ROOT="<CeFA root>" python tools/cefa_extra.py A B C D E F
 CEFA_ROOT="<CeFA root>" python tools/final_runs.py G N L
 python tools/run_svhn_v2.py
 python tools/summarise_results.py
+python tools/paired_tests.py
 ```
 
 The caches are written inside the CeFA folder. SVHN is downloaded by torchvision on first use. Finished runs are
